@@ -1,0 +1,8 @@
+**/node_modules
+**/dist
+**/.env
+**/.env.*
+**/.vercel
+**/.git
+**/*.log
+apps/pocketbase/pocketbase.exe

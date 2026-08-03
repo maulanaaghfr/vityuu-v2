@@ -1,0 +1,45 @@
+services:
+  pocketbase:
+    build: ./apps/pocketbase
+    container_name: vityuu-pocketbase
+    restart: unless-stopped
+    volumes:
+      - pb_data:/pb/pb_data
+    ports:
+      - "127.0.0.1:8090:8090"
+
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    container_name: vityuu-api
+    restart: unless-stopped
+    env_file:
+      - ./apps/api/.env
+    environment:
+      # override nilai di .env supaya API bicara ke container pocketbase lewat nama service,
+      # bukan localhost (localhost di dalam container api = dirinya sendiri, bukan pocketbase)
+      POCKETBASE_URL: http://pocketbase:8090
+    depends_on:
+      - pocketbase
+    ports:
+      - "127.0.0.1:3001:3001"
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+      args:
+        VITE_API_URL: /api
+        VITE_POCKETBASE_URL: /pb
+        VITE_MIDTRANS_CLIENT_KEY: Mid-client-xjx2I3LwzQdJvddr
+        VITE_MIDTRANS_IS_PRODUCTION: "false"
+    container_name: vityuu-web
+    restart: unless-stopped
+    depends_on:
+      - api
+    ports:
+      - "127.0.0.1:8080:80"
+
+volumes:
+  pb_data:
